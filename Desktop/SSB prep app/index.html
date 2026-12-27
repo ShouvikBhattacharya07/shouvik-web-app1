@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSB Command | Officer Prep Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">⚔️ SSB COMMAND</div>
+    <nav>
+      <button type="button" id="tab-wat-btn" class="nav-btn active">WAT Simulator</button>
+      <button type="button" id="tab-srt-btn" class="nav-btn">SRT Simulator</button>
+      <button type="button" id="tab-lec-btn" class="nav-btn">Lecturette Simulator</button>
+      <button type="button" id="tab-ppdt-btn" class="nav-btn">PPDT Simulator</button>
+      <button type="button" id="tab-hist-btn" class="nav-btn">Session History</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== WAT MODULE ==================== -->
+    <section id="wat-section" class="card">
+      <h1>Word Association Test (WAT)</h1>
+      <p class="subtitle">
+        Each word appears for <strong>15 seconds</strong>. Write the first natural, positive thought that comes to mind.
+      </p>
+
+      <div class="mode-select">
+        <label>
+          <input type="radio" name="wat-mode" value="typing" checked />
+          Typing Mode (On-Screen)
+        </label>
+        <label>
+          <input type="radio" name="wat-mode" value="paper" />
+          Pen & Paper Mode (Timer + Beep Only)
+        </label>
+
+        <div class="api-box">
+          <label for="api-key-input" class="small-label">
+            Gemini API Key (Shared across WAT, SRT, Lecturette & PPDT — enables AI 15-OLQ grading; optional):
+          </label>
+          <input
+            type="password"
+            id="api-key-input"
+            placeholder="Paste AI Studio API key (saved locally in browser)"
+          />
+        </div>
+
+        <div class="word-pool-bar">
+          <span id="wat-pool-status" class="small-label">Unused words available: 60 of 60</span>
+          <button type="button" id="wat-reset-history-btn" class="secondary-btn">
+            Reset Used Words
+          </button>
+        </div>
+      </div>
+
+      <div id="wat-start-screen">
+        <button type="button" id="wat-start-btn" class="primary-btn">Start 10-Word Practice Set</button>
+      </div>
+
+      <div id="wat-test-screen" class="hidden">
+        <div class="status-bar">
+          <span id="wat-counter">Word 1 of 10</span>
+          <span id="wat-timer" class="timer">15s</span>
+        </div>
+
+        <div id="wat-word-box" class="word-display">COURAGE</div>
+
+        <input
+          type="text"
+          id="wat-response-input"
+          placeholder="Type your sentence here and press Enter for next word..."
+          autocomplete="off"
+        />
+
+        <div class="live-meta-row">
+          <span id="wat-live-stats" class="mini-tag">0 words • 0 chars</span>
+          <button type="button" id="wat-next-btn" class="secondary-btn">Submit & Next →</button>
+        </div>
+      </div>
+
+      <div id="wat-result-screen" class="hidden">
+        <div class="result-top-bar">
+          <h2>WAT Session Complete!</h2>
+          <span id="wat-rating" class="rating-badge">Thinking Rating: -- / 10</span>
+        </div>
+
+        <p id="wat-summary" class="ai-summary">Evaluating your responses...</p>
+
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h3>15 Officer Like Qualities (OLQs) Profile</h3>
+            <span id="wat-inspector-hint" class="inspector-hint">
+              Click any response below or click an OLQ filter to inspect links
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="watRadarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Interactive OLQ Filter (Click an OLQ to highlight related words & responses)</h3>
+          <div id="wat-olq-filter-bar" class="olq-chip-bar"></div>
+        </div>
+
+        <div id="wat-tips" class="ai-tips"></div>
+
+        <h3>Word & Response OLQ Mapping (Click a card to highlight its OLQs on the chart)</h3>
+        <div id="wat-results-list"></div>
+
+        <button type="button" id="wat-restart-btn" class="primary-btn">Practice Next Set</button>
+      </div>
+    </section>
+
+    <!-- ==================== SRT MODULE ==================== -->
+    <section id="srt-section" class="card hidden">
+      <h1>Situation Reaction Test (SRT)</h1>
+      <p class="subtitle">
+        Each situation gives <strong>30 seconds</strong>. Write a practical, decisive, and realistic action—not a speech or wishful thinking.
+      </p>
+
+      <div class="mode-select">
+        <div class="srt-controls-row">
+          <label>
+            <input type="radio" name="srt-mode" value="typing" checked />
+            Typing Mode (On-Screen)
+          </label>
+          <label>
+            <input type="radio" name="srt-mode" value="paper" />
+            Pen & Paper Mode (Timer + Beep Only)
+          </label>
+        </div>
+
+        <div class="srt-controls-row">
+          <span class="small-label">Set Length:</span>
+          <label>
+            <input type="radio" name="srt-count" value="10" checked />
+            10 Situations (5 min)
+          </label>
+          <label>
+            <input type="radio" name="srt-count" value="20" />
+            20 Situations (10 min)
+          </label>
+        </div>
+
+        <div class="word-pool-bar">
+          <span id="srt-pool-status" class="small-label">Unused situations available: 30 of 30</span>
+          <button type="button" id="srt-reset-history-btn" class="secondary-btn">
+            Reset Used Situations
+          </button>
+        </div>
+      </div>
+
+      <div id="srt-start-screen">
+        <button type="button" id="srt-start-btn" class="primary-btn">Start SRT Practice</button>
+      </div>
+
+      <div id="srt-test-screen" class="hidden">
+        <div class="status-bar">
+          <span id="srt-counter">Situation 1 of 10</span>
+          <span id="srt-timer" class="timer">30s</span>
+        </div>
+
+        <div id="srt-situation-box" class="situation-display">
+          Situation text appears here...
+        </div>
+
+        <textarea
+          id="srt-response-input"
+          rows="3"
+          placeholder="What do you do immediately? Write a clear, practical action... (Ctrl+Enter for next)"
+        ></textarea>
+
+        <div class="live-meta-row">
+          <span id="srt-live-stats" class="mini-tag">0 words • 0 chars</span>
+          <button type="button" id="srt-next-btn" class="secondary-btn">
+            Next Situation →
+          </button>
+        </div>
+      </div>
+
+      <div id="srt-result-screen" class="hidden">
+        <div class="result-top-bar">
+          <h2>SRT Session Complete!</h2>
+          <span id="srt-rating" class="rating-badge">Action Rating: -- / 10</span>
+        </div>
+
+        <p id="srt-summary" class="ai-summary">Evaluating your reactions...</p>
+
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h3>15 Officer Like Qualities (OLQs) Profile</h3>
+            <span id="srt-inspector-hint" class="inspector-hint">
+              Click any situation card below or click an OLQ filter to inspect links
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="srtRadarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Interactive OLQ Filter (Click an OLQ to highlight related situations & reactions)</h3>
+          <div id="srt-olq-filter-bar" class="olq-chip-bar"></div>
+        </div>
+
+        <div id="srt-tips" class="ai-tips"></div>
+
+        <h3>Situation & Reaction OLQ Mapping (Click a card to highlight its OLQs on the chart)</h3>
+        <div id="srt-results-list"></div>
+
+        <button type="button" id="srt-restart-btn" class="primary-btn">Practice Next Set</button>
+      </div>
+    </section>
+
+    <!-- ==================== LECTURETTE MODULE ==================== -->
+    <section id="lec-section" class="card hidden">
+      <h1>Lecturette Simulator</h1>
+      <p class="subtitle">
+        Choose 1 of 4 topics, prepare for <strong>3 minutes (180s)</strong>, and speak for up to <strong>3 minutes (180s)</strong> with a warning bell at <strong>30s remaining</strong>.
+      </p>
+
+      <div class="mode-select">
+        <div class="word-pool-bar">
+          <span id="lec-pool-status" class="small-label">Unused topics available: 24 of 24</span>
+          <button type="button" id="lec-reset-history-btn" class="secondary-btn">
+            Reset Used Topics
+          </button>
+        </div>
+        <span class="small-label">
+          Tip: Allow microphone access when speaking to capture live transcript & voice recording for AI feedback.
+        </span>
+      </div>
+
+      <div id="lec-topic-screen">
+        <h3>Select 1 of 4 Draw Topics</h3>
+        <div id="lec-topic-choices" class="topic-grid"></div>
+        <div class="test-actions-bar">
+          <button type="button" id="lec-draw-new-btn" class="secondary-btn">
+            Draw 4 Different Topics
+          </button>
+        </div>
+      </div>
+
+      <div id="lec-prep-screen" class="hidden">
+        <div class="status-bar">
+          <span>PHASE 1: PREPARATION</span>
+          <span id="lec-prep-timer" class="timer">03:00</span>
+        </div>
+
+        <div id="lec-prep-topic-box" class="situation-display"></div>
+
+        <label for="lec-notes-input" class="small-label">
+          Quick Outline / Bullet Notes (Opening • 2–3 Key Points • Conclusion):
+        </label>
+        <textarea
+          id="lec-notes-input"
+          rows="4"
+          placeholder="Jot down your key points during prep..."
+        ></textarea>
+
+        <div class="live-meta-row">
+          <span id="lec-notes-stats" class="mini-tag">0 words</span>
+          <button type="button" id="lec-start-speak-btn" class="primary-btn">
+            Start 3-Min Speech Now →
+          </button>
+        </div>
+      </div>
+
+      <div id="lec-speak-screen" class="hidden">
+        <div class="status-bar">
+          <span id="lec-speak-status">PHASE 2: SPEAKING (Warning bell at 00:30)</span>
+          <span id="lec-speak-timer" class="timer">03:00</span>
+        </div>
+
+        <div id="lec-speak-topic-box" class="situation-display"></div>
+
+        <div class="live-box">
+          <div class="live-box-header">
+            <span class="small-label">Live Speech Transcript (or edit/paste what you spoke):</span>
+            <span id="lec-mic-badge" class="mic-badge">Mic: Standby</span>
+          </div>
+          <textarea
+            id="lec-transcript-input"
+            rows="5"
+            placeholder="Speak clearly into your microphone, or type/paste your speech summary here..."
+          ></textarea>
+        </div>
+
+        <div class="live-meta-row">
+          <span id="lec-live-stats" class="mini-tag">0 words spoken</span>
+          <button type="button" id="lec-finish-btn" class="primary-btn">
+            Finish Speech & Evaluate
+          </button>
+        </div>
+      </div>
+
+      <div id="lec-result-screen" class="hidden">
+        <div class="result-top-bar">
+          <h2>Lecturette Evaluation Complete!</h2>
+          <span id="lec-rating" class="rating-badge">Speaking Rating: -- / 10</span>
+        </div>
+
+        <p id="lec-summary" class="ai-summary">Evaluating your speech...</p>
+
+        <div id="lec-metrics-bar" class="metrics-row"></div>
+
+        <div id="lec-audio-box" class="audio-playback-box hidden">
+          <span class="small-label">Recorded Speech Playback:</span>
+          <audio id="lec-audio-player" controls></audio>
+        </div>
+
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h3>15 Officer Like Qualities (OLQs) Profile</h3>
+            <span id="lec-inspector-hint" class="inspector-hint">
+              Click the speech card below or click an OLQ filter to inspect links
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="lecRadarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Interactive OLQ Filter (Click an OLQ to highlight related topic & speech OLQs)</h3>
+          <div id="lec-olq-filter-bar" class="olq-chip-bar"></div>
+        </div>
+
+        <div id="lec-tips" class="ai-tips"></div>
+
+        <h3>Topic & Speech OLQ Breakdown</h3>
+        <div id="lec-results-list"></div>
+
+        <button type="button" id="lec-restart-btn" class="primary-btn">Practice Another Lecturette</button>
+      </div>
+    </section>
+
+    <!-- ==================== PPDT MODULE ==================== -->
+    <section id="ppdt-section" class="card hidden">
+      <h1>Picture Perception & Discussion Test (PPDT)</h1>
+      <p class="subtitle">
+        Observe the picture for <strong>30 seconds</strong>, then write a clear, realistic story in <strong>4 minutes (240s)</strong>—with a 1-minute narration summary box.
+      </p>
+
+      <div class="mode-select">
+        <div class="word-pool-bar">
+          <span id="ppdt-pool-status" class="small-label">Unused pictures available: 8 of 8</span>
+          <button type="button" id="ppdt-reset-history-btn" class="secondary-btn">
+            Reset Used Pictures
+          </button>
+        </div>
+        <span class="small-label">
+          Note: Focus on one central protagonist (age, mood, action) and a practical resolution rather than fantasy.
+        </span>
+      </div>
+
+      <div id="ppdt-start-screen">
+        <button type="button" id="ppdt-start-btn" class="primary-btn">Start PPDT (30s View + 4m Story)</button>
+      </div>
+
+      <!-- Phase 1: 30s Picture Observation -->
+      <div id="ppdt-observe-screen" class="hidden">
+        <div class="status-bar">
+          <span>PHASE 1: PICTURE OBSERVATION</span>
+          <span id="ppdt-observe-timer" class="timer">00:30</span>
+        </div>
+
+        <div class="ppdt-scene-frame">
+          <canvas id="ppdtSceneCanvas" width="720" height="320"></canvas>
+        </div>
+
+        <div class="test-actions-bar">
+          <button type="button" id="ppdt-skip-observe-btn" class="secondary-btn">
+            Move to Story Writing Now →
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 2: 4m Story Writing + Narration Summary -->
+      <div id="ppdt-write-screen" class="hidden">
+        <div class="status-bar">
+          <span>PHASE 2: STORY WRITING & NARRATION OUTLINE</span>
+          <span id="ppdt-write-timer" class="timer">04:00</span>
+        </div>
+
+        <div class="ppdt-meta-grid">
+          <div>
+            <label for="ppdt-char-input" class="small-label">
+              Characters Marked (e.g., 3 characters: M/24 active, F/22 calm, M/50 observer):
+            </label>
+            <input
+              type="text"
+              id="ppdt-char-input"
+              placeholder="Characters & main character (age, gender, mood)..."
+            />
+          </div>
+          <div>
+            <label for="ppdt-action-input" class="small-label">
+              Core Action / Theme (1 line):
+            </label>
+            <input
+              type="text"
+              id="ppdt-action-input"
+              placeholder="What is the central action being taken?"
+            />
+          </div>
+        </div>
+
+        <label for="ppdt-story-input" class="small-label">
+          Your Story (4-Minute Timer — Background • Action • Outcome):
+        </label>
+        <textarea
+          id="ppdt-story-input"
+          rows="6"
+          placeholder="Write a clear, natural story grounded in what led to the scene, what action is taken, and the realistic outcome..."
+        ></textarea>
+
+        <label for="ppdt-narration-input" class="small-label">
+          1-Minute Narration Summary (What you will speak to the group in ~45–60s):
+        </label>
+        <textarea
+          id="ppdt-narration-input"
+          rows="2"
+          placeholder="Brief spoken summary of characters, situation, action, and outcome..."
+        ></textarea>
+
+        <div class="live-meta-row">
+          <span id="ppdt-live-stats" class="mini-tag">Story: 0 words • Narration: 0 words</span>
+          <button type="button" id="ppdt-finish-btn" class="primary-btn">
+            Submit Story & Evaluate OLQs
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 3: PPDT Evaluation & 15-OLQ Radar -->
+      <div id="ppdt-result-screen" class="hidden">
+        <div class="result-top-bar">
+          <h2>PPDT Evaluation Complete!</h2>
+          <span id="ppdt-rating" class="rating-badge">Story Rating: -- / 10</span>
+        </div>
+
+        <p id="ppdt-summary" class="ai-summary">Evaluating your story...</p>
+
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h3>15 Officer Like Qualities (OLQs) Profile</h3>
+            <span id="ppdt-inspector-hint" class="inspector-hint">
+              Click the story card below or click an OLQ filter to inspect links
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="ppdtRadarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Interactive OLQ Filter (Click an OLQ to highlight related story OLQs)</h3>
+          <div id="ppdt-olq-filter-bar" class="olq-chip-bar"></div>
+        </div>
+
+        <div id="ppdt-tips" class="ai-tips"></div>
+
+        <div id="ppdt-critique-box" class="critique-panel hidden"></div>
+
+        <h3>Picture Context & Story OLQ Breakdown</h3>
+        <div id="ppdt-results-list"></div>
+
+        <div class="action-row">
+          <button type="button" id="ppdt-retry-same-btn" class="secondary-btn">Re-Attempt Same Picture</button>
+          <button type="button" id="ppdt-restart-btn" class="primary-btn">Practice Next Picture</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SESSION HISTORY MODULE ==================== -->
+    <section id="hist-section" class="card hidden">
+      <div class="result-top-bar">
+        <h1>Session History & OLQ Progress</h1>
+        <button type="button" id="hist-clear-btn" class="secondary-btn">Clear History</button>
+      </div>
+      <p class="subtitle">
+        Review completed WAT, SRT, Lecturette, and PPDT sessions saved in your browser. Click any session to inspect its 15-OLQ radar profile.
+      </p>
+
+      <div class="history-filter-row">
+        <button type="button" class="olq-chip active" data-hist-filter="ALL">All Modules</button>
+        <button type="button" class="olq-chip" data-hist-filter="WAT">WAT</button>
+        <button type="button" class="olq-chip" data-hist-filter="SRT">SRT</button>
+        <button type="button" class="olq-chip" data-hist-filter="LEC">Lecturette</button>
+        <button type="button" class="olq-chip" data-hist-filter="PPDT">PPDT</button>
+      </div>
+
+      <div id="hist-stats-bar" class="metrics-row"></div>
+
+      <div id="hist-chart-panel" class="chart-panel hidden">
+        <div class="panel-header">
+          <h3 id="hist-selected-title">Selected Session 15-OLQ Profile</h3>
+          <span id="hist-selected-meta" class="inspector-hint"></span>
+        </div>
+        <p id="hist-selected-summary" class="ai-summary"></p>
+        <div class="chart-wrapper">
+          <canvas id="histRadarChart"></canvas>
+        </div>
+      </div>
+
+      <div id="hist-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
